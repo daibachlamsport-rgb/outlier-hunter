@@ -75,6 +75,17 @@ pre{white-space:pre-wrap;word-break:break-word;background:var(--pre);border:1px 
 .meta .ic{width:14px;height:14px;vertical-align:-2px;margin-right:2px}
 .filebtn{position:relative;overflow:hidden}.filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer}
 a{color:var(--acc)}
+.acc{color:var(--acc)!important}
+.thd{position:relative;margin-top:10px}.thd img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;border:1px solid var(--line);display:block;background:var(--pre)}.thd .pill{position:absolute;right:8px;bottom:8px;background:rgba(15,23,42,.85)}
+.ttl{font-size:17px;line-height:1.6;font-weight:600;word-break:break-all}.ttl .k15{background:rgba(245,158,11,.16);color:#FDE68A}
+h3.sub{font-size:14.5px;margin:16px 0 6px;display:flex;align-items:center;gap:6px;color:var(--ink)}h3.sub .ic{width:16px;height:16px;color:var(--acc)}
+.chap{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.chap .cr{position:relative;display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:baseline;padding:9px 10px 11px;border-top:1px solid var(--line);font-size:14px}
+.chap .cr:first-child{border-top:0}
+.chap .ct{font-variant-numeric:tabular-nums;color:var(--acc);font-weight:700;font-size:13px}
+.chap .cl{color:var(--mute);font-size:12px;font-variant-numeric:tabular-nums}
+.chap .cr i{position:absolute;bottom:3px;height:2px;border-radius:2px;background:rgba(245,158,11,.55)}
+summary .ic{width:16px;height:16px;color:var(--acc);vertical-align:-3px}
 input[type=file]::file-selector-button{font:600 14px inherit;color:#1C1203;background:var(--acc);border:0;border-radius:8px;padding:8px 12px;margin-right:10px;cursor:pointer}
 details summary{cursor:pointer;font-weight:700;padding:6px 0}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
@@ -425,6 +436,131 @@ function checkTitle(t, k){
   return out;
 }
 let promptOut="";
+
+/* ======================= phân tích cấu trúc video đối thủ ======================= */
+const TS_RE = /(?:^|[\s(\[【])((?:\d{1,2}:)?\d{1,2}:\d{2})(?=[\s)\]】]|$)/;
+const tsSec = t => t.split(":").map(Number).reduce((a,b)=>a*60+b,0);
+function parseChapters(desc, dur){
+  const out=[];
+  (desc||"").split(/\r?\n/).forEach(line=>{
+    const m=TS_RE.exec(line); if(!m) return;
+    const sec=tsSec(m[1]); if(dur && sec>dur+5) return;
+    const title=line.replace(m[0],m[0].startsWith(m[1])?"":m[0][0]).replace(/^[\s\-–—:|・>▶]+|[\s\-–—:|]+$/g,"").trim();
+    out.push({t:m[1], sec, title:title||"(không tên)"});
+  });
+  out.sort((a,b)=>a.sec-b.sec);
+  const uniq=out.filter((c,i)=>i===0||c.sec!==out[i-1].sec);
+  uniq.forEach((c,i)=>{ c.len=((uniq[i+1]?uniq[i+1].sec:(dur||c.sec))-c.sec); });
+  return uniq;
+}
+async function doDeep(){
+  const i=S.ideas[S.ui.pick]; if(!i||busy) return;
+  busy=true; render();
+  try{
+    const d=await yt("videos",{part:"snippet,statistics",id:i.video_id,maxResults:1});
+    const it=(d.items||[])[0]; if(!it) throw new Error("Không tìm thấy video (có thể đã bị xóa hoặc để riêng tư).");
+    const sn=it.snippet||{}, st=it.statistics||{};
+    const th=sn.thumbnails||{}, best=th.maxres||th.standard||th.high||th.medium||th.default||{};
+    i.deep={fetched_at:nowIso(), description:sn.description||"", tags:sn.tags||[], title:sn.title||i.title,
+      thumb_hd:best.url||`https://i.ytimg.com/vi/${i.video_id}/hqdefault.jpg`, thumb_w:best.width||null, thumb_h:best.height||null,
+      views:st.viewCount!=null?+st.viewCount:null, likes:st.likeCount!=null?+st.likeCount:null, comments:st.commentCount!=null?+st.commentCount:null,
+      lang:sn.defaultAudioLanguage||sn.defaultLanguage||""};
+    if(i.deep.views!=null) i.views=i.deep.views;
+    persist("ideas"); busy=false; render(); toast("Đã quét xong (1 quota)");
+  }catch(e){ busy=false; render(); toast(e.message.slice(0,140)); }
+}
+async function downloadThumb(){
+  const i=S.ideas[S.ui.pick]; if(!i||!i.deep) return; const url=i.deep.thumb_hd, name=`thumbnail_${i.video_id}.jpg`;
+  try{
+    const r=await fetch(url,{mode:"cors"}); if(!r.ok) throw 0; const blob=await r.blob();
+    const f=new File([blob],name,{type:blob.type||"image/jpeg"});
+    if(navigator.canShare&&navigator.canShare({files:[f]})&&/iPhone|iPad|Android/i.test(navigator.userAgent)){
+      try{ await navigator.share({files:[f],title:name}); return toast("Chọn \"Lưu hình ảnh\" để lưu vào Ảnh"); }catch(e){ if(e&&e.name==="AbortError") return; } }
+    const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click();
+    setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },1500); toast("Đã tải "+name);
+  }catch(e){ window.open(url,"_blank","noopener"); toast("Đã mở ảnh gốc: giữ ngón tay lên ảnh → Lưu vào Ảnh"); }
+}
+const pct = (a,b) => (a==null||!b) ? "—" : (a/b*100).toFixed(2).replace(".",",")+"%";
+function deepView(cur){
+  const D=cur.deep, nm=chNames();
+  const scanBtn=`<button class="btn ${D?"":"pri"}" style="width:100%;margin-top:6px" data-act="deep" ${busy||!S.cfg.api_key?"disabled":""}>${ic("search")}${D?"Quét lại":"Quét dữ liệu &amp; Thumbnail HD"} (1 quota)</button>`;
+  let body = !S.cfg.api_key ? `<div class="note" style="margin-top:6px">Cần dán API Key ở tab Cài đặt trước.</div>` : "";
+  if(D){
+    const ch=parseChapters(D.description, cur.duration_sec), dur=+cur.duration_sec||0;
+    const tl=[...(D.title||cur.title)].length;
+    body+=`<div class="thd"><img src="${esc(D.thumb_hd)}" alt="Ảnh bìa đối thủ" loading="lazy"><span class="pill">${D.thumb_w?D.thumb_w+"×"+D.thumb_h:"HD"}</span></div>
+    <button class="btn pri" style="width:100%;margin-top:8px" data-act="dlthumb">${ic("download")}Tải ảnh Thumbnail HD</button>
+    <h3 class="sub">${ic("file")}Tiêu đề gốc · <span class="${tl<30?"ok":"bad"}" style="font-weight:700">${tl} ký tự</span></h3>
+    <div class="ttl">${[...(D.title||cur.title)].map((c,n)=>`<span class="${n<15?"k15":""}">${esc(c)}</span>`).join("")}</div>
+    <div class="note">Phần tô vàng = 15 ký tự đầu (vùng đặt từ khóa chính).</div>
+    <div class="note" style="margin-top:8px">Quét lúc ${new Date(D.fetched_at).toLocaleString("vi-VN",{timeZone:"Asia/Ho_Chi_Minh"})}</div>
+    <div class="stat"><div><b>${num(D.views)}</b>View</div><div><b>${D.likes==null?"ẩn":num(D.likes)}</b>Like</div><div><b>${D.comments==null?"tắt":num(D.comments)}</b>Bình luận</div>
+      <div><b class="acc">${pct(D.likes,D.views)}</b>Like/View</div><div><b class="acc">${pct((D.likes||0)+(D.comments||0),D.likes==null&&D.comments==null?0:D.views)}</b>Tương tác</div><div><b>${D.comments==null||!D.views?"—":(D.comments/D.views*1000).toFixed(1).replace(".",",")}</b>BL/1.000 view</div><div><b>${ch.length}</b>Mốc chương</div></div>
+    <div class="note" style="margin-top:4px">Tương tác = (Like + Bình luận) ÷ View. Tham khảo: Like/View 2–4% là bình thường, trên 4% là khán giả rất thích; video lâu năm thường thấp hơn.</div>
+    <h3 class="sub">${ic("list")}Các mốc thời gian (${ch.length})</h3>
+    ${ch.length?`<div class="chap">${ch.map(c=>`<div class="cr"><span class="ct">${esc(c.t)}</span><span class="cn">${esc(c.title)}</span><span class="cl">${c.len>0?fmtDur(c.len):""}</span>${dur?`<i style="left:${Math.min(100,c.sec/dur*100).toFixed(1)}%;width:${Math.max(.8,Math.min(100,c.len/dur*100)).toFixed(1)}%"></i>`:""}</div>`).join("")}</div>
+      <div class="btns"><button class="btn" data-act="copychap">${ic("copy")}Copy mốc chương</button><a class="btn" href="${esc(trUrl(ch.map(c=>c.t+" "+c.title).join("\n").slice(0,4500)))}" target="_blank" rel="noopener">${ic("languages")}Dịch mốc chương</a></div>`
+      :`<div class="note">Video không ghi mốc thời gian trong mô tả.</div>`}
+    <h3 class="sub">${ic("bookmark")}Từ khóa ẩn (tags) · ${D.tags.length}</h3>
+    ${D.tags.length?`<div>${D.tags.map(t=>`<span class="chip">${esc(t)}</span>`).join("")}</div><div class="btns"><button class="btn" data-act="copytags">${ic("copy")}Copy tags</button><a class="btn" href="${esc(trUrl(D.tags.join(", ").slice(0,4500)))}" target="_blank" rel="noopener">${ic("languages")}Dịch tags</a></div>`
+      :`<div class="note">Kênh này không gắn tags (hoặc YouTube không trả về).</div>`}
+    <details class="card" style="margin:10px 0 0"><summary>${ic("file")}&nbsp;Mô tả đầy đủ (${[...D.description].length} ký tự)</summary>
+      <pre>${esc(D.description||"(trống)")}</pre>
+      <div class="btns"><button class="btn" data-act="copydesc">${ic("copy")}Copy mô tả</button><a class="btn" href="${esc(trUrl(D.description.slice(0,4500)))}" target="_blank" rel="noopener">${ic("languages")}Dịch mô tả</a></div></details>`;
+  }
+  const tr=cur.transcript||"", tgt=cur.target||(cur.niche==="niche2"?"niche2":"niche1");
+  return `<h2>${ic("search")}Phân tích toàn diện video đối thủ</h2>
+  <div class="card">${scanBtn}${body}</div>
+  <div class="card">
+    <label for="itr">Dán phụ đề / Lời thoại mở đầu của đối thủ (nếu có)</label>
+    <textarea id="itr" rows="6" placeholder="Trên YouTube: mở video → ⋯ Thêm → Hiện bản chép lời → chọn và copy, rồi dán vào đây">${esc(tr)}</textarea>
+    <div class="note" id="itrn">${tr?`${[...tr].length.toLocaleString("de-DE")} ký tự · tự lưu`:"Không bắt buộc. Có phụ đề thì Claude phân tích Hook chính xác hơn nhiều."}</div>
+    <label for="itgt">Viết lại cho kênh</label>
+    <select id="itgt"><option value="niche1" ${tgt==="niche1"?"selected":""}>${esc(nm.niche1)} (Kinh doanh Nhật)</option><option value="niche2" ${tgt==="niche2"?"selected":""}>${esc(nm.niche2)} (Văn hóa &amp; Giao thoa)</option></select>
+    <button class="btn pri" style="width:100%;margin-top:12px;min-height:52px;font-size:15px" data-act="copyscript">${ic("copy")}Copy Prompt Phân Tích Trọn Gói</button>
+    <div class="note" style="margin-top:6px">${D?"Đã kèm tiêu đề, mô tả, mốc chương, tags, tương tác. Nhớ đính kèm ảnh Thumbnail vừa tải khi dán sang Claude.":"Chưa quét: prompt chỉ có tiêu đề và số view. Nên bấm Quét trước."} Dán sang app Claude là chạy.</div>
+  </div>`;
+}
+const STYLE_NOTE = {
+  niche1:"Kênh kể chuyện thăng trầm doanh nghiệp/vĩ nhân Nhật. Mở đầu xoay vòng 1 trong 4 góc: kỷ vật hoài niệm 70–90 / con người & lời thoại / nghịch lý / văn hóa đời thường. Không chào kênh, không kể theo năm ở câu đầu. Không dùng câu 「ひび割れた器を金で継ぐように」.",
+  niche2:"Kênh phim tài liệu lịch sử/giải mã văn hóa, kể theo GÓC NHÌN NGƯỜI NHẬT về giao thoa Nhật Bản – thế giới/Việt Nam (vì sao người Việt chuộng hàng Nhật...). Giọng dẫn trung tính, tập ~10 phút, không lời nhắn cá nhân của người làm."
+};
+function buildScriptPrompt(i){
+  const nm=chNames(), k=i.target||(i.niche==="niche2"?"niche2":"niche1"), D=i.deep;
+  const ch=D?parseChapters(D.description, i.duration_sec):[];
+  const L=[];
+  L.push(`Bạn là biên kịch phim tài liệu tiếng Nhật phong cách NHK. Hãy BÓC TÁCH video đối thủ dưới đây rồi VIẾT LẠI cho kênh của tôi.`);
+  L.push(`Tôi không đọc được tiếng Nhật: MỌI câu tiếng Nhật bạn trích hoặc viết phải kèm bản dịch tiếng Việt ngay bên cạnh.`);
+  L.push(``,`=== VIDEO ĐỐI THỦ ===`);
+  L.push(`- Tiêu đề: 「${D&&D.title||i.title}」`,`- Kênh: ${i.channel_title}`,`- Link: ${ytUrl(i.video_id)}`);
+  L.push(`- Đăng ${vnDate(i.published_at)} · dài ${fmtDur(i.duration_sec)} · ${num(D&&D.views!=null?D.views:i.views)} view · gấp ${(+i.multiplier||0).toFixed(1)} lần trung bình kênh`);
+  if(D) L.push(`- Like: ${D.likes==null?"ẩn":num(D.likes)} · Bình luận: ${D.comments==null?"tắt":num(D.comments)} · Like/View: ${pct(D.likes,D.views)}`);
+  if(D&&D.tags.length) L.push(`- Tags: ${D.tags.join(", ")}`);
+  if(ch.length) L.push(``,`MỐC CHƯƠNG (${ch.length}):`, ...ch.map(c=>`${c.t}  ${c.title}${c.len>0?`  (dài ${fmtDur(c.len)})`:""}`));
+  if(D) L.push(``,`MÔ TẢ VIDEO:`, `"""`, D.description||"(trống)", `"""`);
+  else L.push(``,`(Chưa có mô tả/mốc chương. Hãy suy luận từ tiêu đề và nói rõ chỗ nào là phỏng đoán.)`);
+  if(i.transcript&&i.transcript.trim()) L.push(``,`PHỤ ĐỀ / LỜI THOẠI ĐỐI THỦ (tôi dán, có thể chỉ phần đầu):`,`"""`,i.transcript.trim(),`"""`);
+  else L.push(``,`(Không có phụ đề. Phần (a) hãy phân tích dựa trên tiêu đề, mô tả, mốc chương và nói rõ mức độ chắc chắn.)`);
+  if(i.note) L.push(``,`Ghi chú của tôi: ${i.note}`);
+  L.push(``,`=== KÊNH CỦA TÔI ===`,`${nm[k]} — ${MYDESC[k]}.`,STYLE_NOTE[k],
+    `Khán giả: người Nhật 55+ (đa số 65+), xem nhiều trên TV phòng khách và máy tính buổi tối, tự hào thời Showa–Heisei. Giọng kể sâu lắng, chậm rãi, giàu ký ức, có con người cụ thể.`);
+  L.push(``,`=== ẢNH BÌA (THUMBNAIL) ĐỐI THỦ ===`,
+    D?`Tôi ĐÍNH KÈM ảnh thumbnail gốc của video này cùng tin nhắn (link: ${D.thumb_hd}). Nếu bạn không thấy ảnh đính kèm, hãy nhắc tôi gửi trước khi làm phần (b).`
+     :`Tôi sẽ đính kèm ảnh thumbnail của video (link dự phòng: https://i.ytimg.com/vi/${i.video_id}/hqdefault.jpg). Nếu chưa thấy ảnh, hãy nhắc tôi gửi.`);
+  L.push(``,`=== VIỆC CẦN LÀM (4 PHẦN) ===`,
+`(a) TIÊU ĐỀ & TỪ KHÓA: tiêu đề gốc dài ${[...(D&&D.title||i.title)].length} ký tự. Phân tích cách đối thủ xếp từ khóa trong 15 ký tự đầu, thủ thuật kích thích tò mò (nghịch lý, con số, câu hỏi bỏ ngỏ...), và rút ra bộ từ khóa SEO cốt lõi (từ tiêu đề, mô tả, tags).`,
+`(b) THUMBNAIL & SỰ ĂN KHỚP: đánh giá bố cục hình, điểm nhấn thị giác, màu sắc, cỡ và vị trí chữ trên ảnh; chữ trên ảnh bìa bổ trợ tiêu đề thế nào (không lặp lại mà cộng thêm thông tin/cảm xúc). Đọc rõ trên TV với người 55+ không?`,
+`(c) HOOK & RE-HOOK: vì sao 30 giây đầu giữ chân được người xem (từng thủ thuật, kèm mốc giây nếu có phụ đề); bảng bố cục các phần (mốc, nội dung, vai trò) và mọi nút thắt giữ chân xuyên suốt video; chỗ có thể khiến khán giả 55+ rời đi.`,
+`(d) GÓI SẢN XUẤT MỚI HOÀN TOÀN CHO KÊNH CỦA TÔI, KHÔNG ĐẠO VĂN (không chép câu chữ, cấu trúc câu hay chuỗi ví dụ; chỉ giữ đề tài và sự thật kiểm chứng được, ghi nguồn cần kiểm):`,
+`   1. Góc kể mới khác hẳn video gốc (1–2 câu).`,
+`   2. 5 tiêu đề tiếng Nhật, mỗi tiêu đề DƯỚI 30 ký tự (ghi số ký tự), từ khóa chính (tên công ty/nhân vật/sự kiện) nằm trong 15 ký tự đầu, không dùng 【】 ở cuối, không trùng/gần trùng tiêu đề gốc; kèm dịch Việt.`,
+`   3. 2 phương án thumbnail NỀN SÁNG giấy washi #F5F0E6 (TUYỆT ĐỐI KHÔNG nền tối, không hộp đen): bên trái vùng chữ Mincho cực đậm, dòng 1 đỏ son #B83B2A (cú hích/con số), dòng 2 mực #22201E; bên phải hình sáng, sắc nét, sát chủ đề; triện đỏ 2 chữ Kanji góc trên trái; góc dưới phải để trống. Mỗi phương án ghi rõ: hình chính, chữ trên ảnh (tổng 10–15 ký tự, KHÔNG lặp tiêu đề) + dịch Việt, nhãn phụ ≤12 ký tự.`,
+`   4. Lời đọc 30 giây mở đầu MỚI bằng tiếng Nhật (~150–180 ký tự) + dịch Việt: 0–8s nghịch lý/số phận con người, 8–20s con người & tinh thần Nhật, 20–30s câu hỏi/lời hứa hậu trường. Không chào kênh.`,
+`   5. Dàn ý kịch bản chi tiết 10–14 phút: các chương có mốc thời gian, re-hook mỗi 2,5–3 phút, đánh dấu đoạn cần biểu đồ/số liệu.`,
+`Không bịa số liệu. Chỗ nào không chắc, ghi "cần kiểm chứng".`);
+  return L.join("\n");
+}
+
 function viewIdeas(){
   const list=Object.values(S.ideas).filter(i=>S.ui.niche==="all"||i.niche===S.ui.niche).sort((a,b)=>b.saved_at.localeCompare(a.saved_at));
   if(!list.length) return `<div class="empty">Kho ý tưởng trống.<br>Ở tab Video nóng, bấm <b>Lưu</b> trên video muốn học.</div>` + titleChecker();
@@ -444,6 +580,8 @@ function viewIdeas(){
     <label for="istatus">Trạng thái</label><select id="istatus">${STATUSES.map(s=>`<option ${s===cur.status?"selected":""}>${s}</option>`).join("")}</select>
     <div class="btns"><button class="btn" data-act="saveNote">${ic("save")}Lưu</button><button class="btn warn" data-act="delidea">${ic("trash")}Xóa</button></div>
   </div>
+  ${deepView(cur)}
+  <h2>${ic("sparkles")}Prompt sản xuất nhanh</h2>
   <label for="hint">(Tuỳ chọn) Tiêu đề tiếng Nhật anh đã nghĩ sẵn</label><input id="hint">
   <button class="btn pri" style="width:100%;margin-top:10px" data-act="prompt">${ic("sparkles")}Tạo Prompt sản xuất cho Claude</button>
   ${promptOut?`<div class="card"><button class="btn pri" style="width:100%" data-act="copyprompt">${ic("copy")}Copy prompt</button><pre>${esc(promptOut)}</pre></div>`:""}
@@ -651,6 +789,12 @@ document.addEventListener("click", e=>{
   else if(act==="delidea"){ delete S.ideas[S.ui.pick]; promptOut=""; persist("ideas"); render(); }
   else if(act==="prompt"){ const i=S.ideas[S.ui.pick]; i.note=$("inote").value; persist("ideas"); promptOut=buildPrompt(i, $("hint").value.trim()); render(); }
   else if(act==="copyprompt") copy(promptOut);
+  else if(act==="deep") doDeep();
+  else if(act==="dlthumb") downloadThumb();
+  else if(act==="copyscript"){ const i=S.ideas[S.ui.pick]; if(!i) return; i.transcript=$("itr").value; i.target=$("itgt").value; persist("ideas"); copy(buildScriptPrompt(i)); }
+  else if(act==="copytags"){ const D=(S.ideas[S.ui.pick]||{}).deep; if(D) copy(D.tags.join(", ")); }
+  else if(act==="copydesc"){ const D=(S.ideas[S.ui.pick]||{}).deep; if(D) copy(D.description); }
+  else if(act==="copychap"){ const i=S.ideas[S.ui.pick]; if(i&&i.deep) copy(parseChapters(i.deep.description,i.duration_sec).map(c=>c.t+" "+c.title).join("\n")); }
   else if(act==="savekey"){ S.cfg.api_key=$("key").value.trim(); persist("cfg"); toast("Đã lưu key"); render(); }
   else if(act==="savecfg"){ S.cfg.daily_quota_limit=Math.max(100,+$("lim").value||10000); S.cfg.search_cap_per_run=Math.min(10,Math.max(1,+$("cap").value||3));
     S.ui.skipH=Math.max(0,+$("skip").value||0); S.ui.same=$("same").checked; S.ui.s3=$("s3").checked; S.ui.exKw=[]; persist("cfg"); render(); toast("Đã lưu cài đặt"); }
@@ -663,6 +807,8 @@ document.addEventListener("click", e=>{
 document.addEventListener("input", e=>{
   const t=e.target;
   if(t.id==="min"){ S.ui.min=+t.value; $("minv").textContent=(+t.value).toFixed(1); }
+  if(t.id==="itr"){ const i=S.ideas[S.ui.pick]; if(i){ i.transcript=t.value; clearTimeout(window._trT); window._trT=setTimeout(()=>persist("ideas"),400);
+    $("itrn").textContent=t.value?`${[...t.value].length.toLocaleString("de-DE")} ký tự · tự lưu`:"Không bắt buộc."; } }
   if(t.id==="ct"||t.id==="ck"){ $("chkout").innerHTML=checkTitle($("ct").value.trim(), $("ck").value.trim()); $("cttr").href=trUrl($("ct").value); }
 });
 document.addEventListener("change", e=>{
@@ -673,6 +819,7 @@ document.addEventListener("change", e=>{
   else if(t.id==="order") S.ui.order=t.value;
   else if(t.id==="minsubs") S.ui.minSubs=+t.value||0;
   else if(t.id==="impfile" && t.files && t.files[0]){ const fr=new FileReader(); fr.onload=()=>importData(String(fr.result)); fr.onerror=()=>toast("Không đọc được file"); fr.readAsText(t.files[0]); }
+  else if(t.id==="itgt"){ const i=S.ideas[S.ui.pick]; if(i){ i.target=t.value; persist("ideas"); } }
   else if(t.id==="pick"){ S.ui.pick=t.value; promptOut=""; render(); }
 });
 render();
