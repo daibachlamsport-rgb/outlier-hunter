@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>JP Outlier Hunter</title>
-<meta name="theme-color" content="#0E1117">
+<meta name="theme-color" content="#0F172A">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -13,58 +13,69 @@
 <link rel="icon" href="icon.png">
 <link rel="manifest" href="manifest.json">
 <style>
-:root{--bg:#0E1117;--card:#171C26;--line:#262D3B;--ink:#E8EAF0;--mute:#9AA3B5;--acc:#FF7A1A;--hot:#FF4B2B;--ok:#3DDC97;--bad:#FF5C5C}
+:root{--bg:#0F172A;--card:#1E293B;--line:#334155;--ink:#F8FAFC;--mute:#94A3B8;--acc:#F59E0B;--accbg:rgba(245,158,11,.12);--hot:#F59E0B;--ok:#10B981;--bad:#EF4444;--field:#0F172A;--btn:#273449;--pre:#0B1222;color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP","Segoe UI",Roboto,sans-serif;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
-header{position:sticky;top:0;z-index:5;background:rgba(14,17,23,.96);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:calc(8px + env(safe-area-inset-top)) 14px 8px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP","Segoe UI",Roboto,sans-serif;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:5;background:rgba(15,23,42,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:calc(8px + env(safe-area-inset-top)) 14px 8px}
 header .row{display:flex;gap:8px;align-items:center;justify-content:space-between}
-h1{font-size:18px;margin:0;font-weight:800}
-h2{font-size:17px;margin:18px 0 8px}
+h1{font-size:18px;margin:0;font-weight:800;display:flex;align-items:center;gap:8px;letter-spacing:-.01em}h1 .ic{width:22px;height:22px;color:var(--acc)}
+h2{font-size:16px;margin:20px 0 8px;display:flex;align-items:center;gap:8px;font-weight:700;letter-spacing:-.005em}h2 .ic{width:19px;height:19px;color:var(--acc);flex:none}
+.ic{width:18px;height:18px;flex:none;vertical-align:-3px}
 .q{font-size:13px;color:var(--mute);text-align:right}
 .q b{color:var(--ink)}
 .bar{height:5px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:6px}
 .bar i{display:block;height:100%;background:var(--acc)}
 main{padding:10px 12px;max-width:760px;margin:0 auto}
-nav{position:fixed;bottom:0;left:0;right:0;z-index:6;display:grid;grid-template-columns:repeat(5,1fr);background:#0B0E14;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-nav button{background:none;border:0;color:var(--mute);font:600 11px/1.2 inherit;padding:9px 2px;min-height:58px}
-nav button span{display:block;font-size:21px;margin-bottom:2px}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:6;display:grid;grid-template-columns:repeat(5,1fr);background:rgba(30,41,59,.96);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:0 max(4px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(4px,env(safe-area-inset-left))}
+nav button{position:relative;background:none;border:0;color:var(--mute);font:600 11px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:10px 2px 6px;min-height:58px;display:flex;flex-direction:column;align-items:center;gap:4px;-webkit-tap-highlight-color:transparent;cursor:pointer;transition:color .15s}
+nav button::before{content:"";position:absolute;top:0;left:50%;width:28px;height:2px;margin-left:-14px;border-radius:0 0 2px 2px;background:var(--acc);opacity:0;transform:scaleX(.4);transition:opacity .15s,transform .15s}
+nav button.on::before{opacity:1;transform:none}
+nav button:active{transform:scale(.96)}
+nav button .ic{width:24px;height:24px}
 nav button.on{color:var(--acc)}
-select,input,textarea{width:100%;font:16px inherit;color:var(--ink);background:#0F131B;border:1px solid var(--line);border-radius:10px;padding:10px}
+select,input,textarea{width:100%;font:16px inherit;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:12px;padding:11px 12px;outline:none;transition:border-color .15s}
+select:focus,input:focus,textarea:focus{border-color:var(--acc)}
 textarea{min-height:92px}
 input[type=range]{accent-color:var(--acc);padding:0;border:0;background:none}
 label{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:#1E2533;color:var(--ink);font:600 14px inherit;text-decoration:none;cursor:pointer}
-.btn.pri{background:var(--acc);border-color:var(--acc);color:#140A02}
-.btn.warn{background:#3A1E1E;border-color:#5A2A2A;color:#FFB4B4}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 14px;border-radius:12px;border:1px solid var(--line);background:var(--btn);-webkit-tap-highlight-color:transparent;transition:transform .1s,background .15s;color:var(--ink);font:600 14px inherit;text-decoration:none;cursor:pointer}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#1C1203;font-weight:700}
+.btn:active{transform:scale(.97)}.btn:disabled{opacity:.45}
+.btn.warn{background:rgba(239,68,68,.1);border-color:rgba(239,68,68,.45);color:#FCA5A5}
 .btn:disabled{opacity:.45}
 .btns{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:6px;margin-top:8px}
 .seg{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
-.seg button{flex:1 1 auto;min-height:40px;border-radius:999px;border:1px solid var(--line);background:#141924;color:var(--mute);font:600 14px inherit;padding:6px 12px}
-.seg button.on{background:#2B2014;border-color:var(--acc);color:var(--acc)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0}
-.vc img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;background:#000;display:block}
+.seg button{flex:1 1 auto;min-height:40px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--mute);font:600 14px inherit;padding:6px 12px}
+.seg button.on{background:var(--accbg);border-color:var(--acc);color:var(--acc)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0;box-shadow:0 1px 2px rgba(0,0,0,.25)}
+.vc img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;background:#0B1222;display:block}
 .vt{font-weight:700;font-size:16px;line-height:1.45;margin:8px 0 4px;word-break:break-word}
 .meta{color:var(--mute);font-size:13.5px}
 .meta b{color:var(--ink)}
-.mult{display:inline-block;font-weight:800;padding:3px 10px;border-radius:999px;background:#2A3142;font-size:14px}
-.mult.warm{background:#3B4A6B;color:#FFD166}
-.mult.hot{background:linear-gradient(90deg,var(--hot),#FF9F1C);color:#140A02}
-.pill{display:inline-block;font-size:12px;padding:1px 8px;border-radius:6px;background:#222939;color:#C9D1E0;margin-left:4px}
+.mult{display:inline-flex;align-items:center;gap:4px;font-weight:800;padding:3px 10px;border-radius:999px;background:#273449;color:var(--ink);font-size:14px;font-variant-numeric:tabular-nums}.mult .ic{width:15px;height:15px}
+.mult.warm{background:rgba(245,158,11,.14);color:#FCD34D;box-shadow:inset 0 0 0 1px rgba(245,158,11,.35)}
+.mult.hot{background:var(--acc);color:#1C1203}
+.pill{display:inline-flex;align-items:center;gap:3px;font-size:12px;padding:2px 8px;border-radius:6px;background:#273449;color:#CBD5E1;margin-left:4px;vertical-align:middle}.pill .ic{width:13px;height:13px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .stat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
-.stat div{background:#10141C;border-radius:8px;padding:6px 8px;font-size:12px;color:var(--mute)}
+.stat div{background:var(--field);border-radius:8px;padding:6px 8px;font-size:12px;color:var(--mute)}
 .stat b{display:block;font-size:15px;color:var(--ink)}
 .note{font-size:13px;color:var(--mute)}
-.warnbox{background:#2B1D10;border:1px solid #5A3A14;color:#FFD9A8;border-radius:10px;padding:10px;font-size:14px}
-.chip{display:inline-flex;align-items:center;gap:6px;margin:3px 4px 3px 0;padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:#141924;font-size:14px}
+.warnbox{background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.35);color:#FDE68A;border-radius:10px;padding:10px;font-size:14px}
+.chip{display:inline-flex;align-items:center;gap:6px;margin:3px 4px 3px 0;padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:14px}
 .chip.on{border-color:var(--acc);color:var(--acc)}
-pre{white-space:pre-wrap;word-break:break-word;background:#0B0E14;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:13px;max-height:340px;overflow:auto}
-.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#2B3346;color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;z-index:9;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
+pre{white-space:pre-wrap;word-break:break-word;background:var(--pre);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:13px;max-height:340px;overflow:auto}
+.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#334155;color:var(--ink);box-shadow:0 6px 20px rgba(0,0,0,.35);padding:10px 16px;border-radius:999px;font-size:14px;z-index:9;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
 .toast.show{opacity:1}
 .log{font-size:13px;color:var(--mute);margin-top:8px;white-space:pre-wrap}
 .empty{text-align:center;color:var(--mute);padding:28px 10px}
 .ok{color:var(--ok)}.bad{color:var(--bad)}
+.ok .ic,.bad .ic{width:16px;height:16px}
+.meta .ic{width:14px;height:14px;vertical-align:-2px;margin-right:2px}
+.filebtn{position:relative;overflow:hidden}.filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer}
+a{color:var(--acc)}
+input[type=file]::file-selector-button{font:600 14px inherit;color:#1C1203;background:var(--acc);border:0;border-radius:8px;padding:8px 12px;margin-right:10px;cursor:pointer}
 details summary{cursor:pointer;font-weight:700;padding:6px 0}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
 </style>
@@ -72,7 +83,7 @@ details summary{cursor:pointer;font-weight:700;padding:6px 0}
 <body>
 <header>
   <div class="row">
-    <h1>🔥 JP Outlier Hunter</h1>
+    <h1><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>JP Outlier Hunter</h1>
     <div class="q">Quota hôm nay<br><b id="qtxt">0 / 10.000</b></div>
   </div>
   <div class="bar"><i id="qbar" style="width:0"></i></div>
@@ -86,13 +97,18 @@ details summary{cursor:pointer;font-weight:700;padding:6px 0}
 </header>
 <main id="view"></main>
 <nav>
-  <button data-tab="hot" class="on"><span>🔥</span>Video nóng</button>
-  <button data-tab="rivals"><span>🎯</span>Đối thủ</button>
-  <button data-tab="ideas"><span>💡</span>Ý tưởng</button>
-  <button data-tab="doctor"><span>🩺</span>Khám bệnh</button>
-  <button data-tab="settings"><span>⚙️</span>Cài đặt</button>
+  <button data-tab="hot" class="on"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>Video nóng</button>
+  <button data-tab="rivals"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M22 12h-4M6 12H2M12 6V2M12 22v-4"/></svg>Đối thủ</button>
+  <button data-tab="ideas"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6M10 22h4"/></svg>Ý tưởng</button>
+  <button data-tab="doctor"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>Khám bệnh</button>
+  <button data-tab="settings"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>Cài đặt</button>
 </nav>
 <div class="toast" id="toast"></div>
+<script>
+/* Bộ icon nét mảnh 1.75px, theo bộ Lucide (giấy phép ISC) */
+window.IC={"flame": "<path d=\"M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z\"/>", "crosshair": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M22 12h-4M6 12H2M12 6V2M12 22v-4\"/>", "bulb": "<path d=\"M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5\"/><path d=\"M9 18h6M10 22h4\"/>", "activity": "<path d=\"M22 12h-4l-3 9L9 3l-3 9H2\"/>", "settings": "<path d=\"M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>", "refresh": "<path d=\"M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8\"/><path d=\"M21 3v5h-5\"/>", "play": "<path d=\"M6 3l14 9-14 9V3z\"/>", "copy": "<rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\"/><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\"/>", "languages": "<path d=\"m5 8 6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6\"/>", "bookmark": "<path d=\"m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z\"/>", "check": "<path d=\"M20 6 9 17l-5-5\"/>", "x": "<path d=\"M18 6 6 18M6 6l12 12\"/>", "plus": "<path d=\"M5 12h14M12 5v14\"/>", "list": "<path d=\"M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01\"/>", "trash": "<path d=\"M3 6h18M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2\"/>", "ban": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m4.9 4.9 14.2 14.2\"/>", "search": "<circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/>", "save": "<path d=\"M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z\"/><path d=\"M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7M7 3v4a1 1 0 0 0 1 1h7\"/>", "key": "<circle cx=\"7.5\" cy=\"15.5\" r=\"5.5\"/><path d=\"m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3\"/>", "tv": "<rect width=\"20\" height=\"15\" x=\"2\" y=\"7\" rx=\"2\"/><path d=\"m17 2-5 5-5-5\"/>", "chart": "<path d=\"M3 3v18h18M18 17V9M13 17V5M8 17v-3\"/>", "download": "<path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3\"/>", "upload": "<path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12\"/>", "phone": "<rect width=\"14\" height=\"20\" x=\"5\" y=\"2\" rx=\"2\"/><path d=\"M12 18h.01\"/>", "clock": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 6v6l4 2\"/>", "alert": "<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\"/><path d=\"M12 9v4M12 17h.01\"/>", "swap": "<path d=\"M8 3 4 7l4 4M4 7h16M16 21l4-4-4-4M20 17H4\"/>", "sparkles": "<path d=\"M9.94 14.06 8 20l-1.94-5.94L0 12l6.06-1.94L8 4l1.94 6.06L16 12z\" transform=\"translate(2 -1) scale(.9)\"/><path d=\"M19 3v4M17 5h4\"/>", "eye": "<path d=\"M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>", "camera": "<path d=\"M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z\"/><circle cx=\"12\" cy=\"13\" r=\"3\"/>", "book": "<path d=\"M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20\"/>", "trend": "<path d=\"M22 7l-8.5 8.5-5-5L2 17M16 7h6v6\"/>", "shield": "<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\"/>", "file": "<path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z\"/><path d=\"M14 2v4a2 2 0 0 0 2 2h4\"/>"};
+window.ic=(n,c)=>`<svg class="ic${c?" "+c:""}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${window.IC[n]||""}</svg>`;
+</script>
 <script src="doctor.js"></script>
 <script>
 {
@@ -180,7 +196,7 @@ const REASONS = {
 };
 let sessionUnits = 0;
 async function yt(ep, params){
-  if(!S.cfg.api_key) throw new Error("Chưa có API Key. Vào tab ⚙️ Cài đặt để dán key.");
+  if(!S.cfg.api_key) throw new Error("Chưa có API Key. Vào tab Cài đặt để dán key.");
   const cost = COST[ep], lim = +S.cfg.daily_quota_limit || 10000;
   if(quotaUsed() + cost > lim) throw new GuardError(`Dừng để bảo vệ quota: lệnh ${ep} cần ${cost}, hôm nay đã dùng ${num(quotaUsed())}/${num(lim)}. Reset lúc ${resetVN()}.`);
   const u = new URL(API + ep);
@@ -285,30 +301,30 @@ function viewHot(){
   const outs=outliers({days:+S.ui.days, fmt:S.ui.fmt, smax, same:S.ui.same}).filter(o=>o.multiplier>=+S.ui.min);
   const last=chs.map(c=>c.scanned_at||"").sort().pop();
   return `
-  ${!S.cfg.api_key?`<div class="warnbox">Chưa có API Key. Vào tab ⚙️ Cài đặt để dán key trước.</div>`:""}
+  ${!S.cfg.api_key?`<div class="warnbox">Chưa có API Key. Vào tab Cài đặt để dán key trước.</div>`:""}
   ${seg("days",[[7,"7 ngày"],[14,"14 ngày"],[30,"30 ngày"]])}
   ${seg("fmt",[["long","Video dài >3p"],["short","Shorts"],["all","Tất cả"]])}
   <label>Chỉ hiện video gấp từ <b id="minv">${(+S.ui.min).toFixed(1)}</b> lần trở lên</label>
   <input type="range" id="min" min="0" max="20" step="0.5" value="${S.ui.min}">
   <div class="card">
-    <button class="btn pri" style="width:100%" data-act="scan" ${busy||!chs.length?"disabled":""}>🔄 Quét ${chs.length} kênh (tối đa ~${num(scanCost(chs.length))} quota)</button>
-    <div class="note" style="margin-top:6px">Mỗi kênh ~2 quota. Bỏ qua kênh đã quét trong ${S.ui.skipH} giờ (đổi ở ⚙️). Lần quét gần nhất: ${last?ago(last):"chưa quét"}.</div>
+    <button class="btn pri" style="width:100%" data-act="scan" ${busy||!chs.length?"disabled":""}>${ic("refresh")}Quét ${chs.length} kênh (tối đa ~${num(scanCost(chs.length))} quota)</button>
+    <div class="note" style="margin-top:6px">Mỗi kênh ~2 quota. Bỏ qua kênh đã quét trong ${S.ui.skipH} giờ (đổi ở tab Cài đặt). Lần quét gần nhất: ${last?ago(last):"chưa quét"}.</div>
     <div class="log" id="log">${esc(logText)}</div>
   </div>
   <div class="note">Tìm thấy <b>${outs.length}</b> video. Gấp X lần = view video ÷ view trung bình 10 video gần nhất của chính kênh đó${S.ui.same?" (cùng loại Shorts/dài)":""}.</div>
-  ${!chs.length?`<div class="empty">Chưa có kênh đối thủ. Sang tab 🎯 để thêm.</div>`:""}
+  ${!chs.length?`<div class="empty">Chưa có kênh đối thủ. Sang tab Đối thủ để thêm.</div>`:""}
   ${outs.slice(0,60).map(o=>{ const m=o.multiplier, cls=m>=5?"hot":m>=2?"warm":"", saved=!!S.ideas[o.video_id];
     return `<div class="card vc">
       ${o.thumbnail?`<a href="${esc(ytUrl(o.video_id))}" target="_blank" rel="noopener"><img loading="lazy" src="${esc(o.thumbnail)}" alt=""></a>`:""}
-      <div style="margin-top:8px"><span class="mult ${cls}">${m>=5?"🔥 ":""}Gấp ${m.toFixed(1)} lần</span><span class="pill">⏱ ${fmtDur(o.duration_sec)}</span><span class="pill">${o.format==="short"?"Shorts":o.format==="long"?"Video dài":"1–3 phút"}</span></div>
+      <div style="margin-top:8px"><span class="mult ${cls}">${m>=5?ic("flame"):""}Gấp ${m.toFixed(1)} lần</span><span class="pill">${ic("clock")}${fmtDur(o.duration_sec)}</span><span class="pill">${o.format==="short"?"Shorts":o.format==="long"?"Video dài":"1–3 phút"}</span></div>
       <div class="vt">${esc(o.title)}</div>
-      <div class="meta">📺 ${esc(o.channel_title)} · ${ago(o.published_at)}</div>
+      <div class="meta">${ic("tv")}${esc(o.channel_title)} · ${ago(o.published_at)}</div>
       <div class="stat"><div><b>${num(o.views)}</b>Tổng view</div><div><b>${num(o.views_per_day)}</b>View/ngày</div><div><b>${num(o.baseline_avg)}</b>TB kênh</div></div>
       <div class="btns">
-        <a class="btn" href="${esc(ytUrl(o.video_id))}" target="_blank" rel="noopener">▶️ Mở</a>
-        <button class="btn" data-act="copy" data-id="${esc(o.video_id)}">📋 Copy</button>
-        <a class="btn" href="${esc(trUrl(o.title))}" target="_blank" rel="noopener">🌐 Dịch</a>
-        <button class="btn ${saved?"":"pri"}" data-act="saveidea" data-id="${esc(o.video_id)}">${saved?"✓ Đã lưu":"💡 Lưu"}</button>
+        <a class="btn" href="${esc(ytUrl(o.video_id))}" target="_blank" rel="noopener">${ic("play")}Mở</a>
+        <button class="btn" data-act="copy" data-id="${esc(o.video_id)}">${ic("copy")}Copy</button>
+        <a class="btn" href="${esc(trUrl(o.title))}" target="_blank" rel="noopener">${ic("languages")}Dịch</a>
+        <button class="btn ${saved?"":"pri"}" data-act="saveidea" data-id="${esc(o.video_id)}">${saved?ic("check")+"Đã lưu":ic("bookmark")+"Lưu"}</button>
       </div></div>`; }).join("")}
   ${outs.length>60?`<div class="note">Đang hiện 60 video cao nhất. Tăng mức "gấp" để lọc gọn hơn.</div>`:""}`;
 }
@@ -319,15 +335,15 @@ function viewRivals(){
   const kwSel=S.ui.exKw.length?S.ui.exKw:KW[ex].slice(0,Math.min(2,cap));
   const bl=Object.entries(S.blacklist);
   return `
-  <h2>➕ Thêm kênh đối thủ</h2>
+  <h2>${ic("plus")}Thêm kênh đối thủ</h2>
   <div class="card">
     <label for="addtxt">Dán @handle, link kênh hoặc link 1 video của kênh (mỗi dòng 1 kênh)</label>
     <textarea id="addtxt" placeholder="@tenkenh&#10;https://youtu.be/..."></textarea>
     <label for="addniche">Gắn vào ngách</label>${nicheSel("addniche", S.ui.niche==="all"?"niche1":S.ui.niche)}
-    <button class="btn pri" style="width:100%;margin-top:10px" data-act="add" ${busy?"disabled":""}>Thêm kênh (1–2 quota/kênh)</button>
+    <button class="btn pri" style="width:100%;margin-top:10px" data-act="add" ${busy?"disabled":""}>${ic("plus")}Thêm kênh (1–2 quota/kênh)</button>
     <div class="log" id="addlog"></div>
   </div>
-  <h2>📋 Đối thủ đang theo dõi (${chs.length})</h2>
+  <h2>${ic("list")}Đối thủ đang theo dõi (${chs.length})</h2>
   ${!chs.length?`<div class="empty">Chưa có kênh nào.</div>`:""}
   ${chs.map(c=>`<div class="card">
     <div style="display:flex;gap:10px;align-items:center">
@@ -338,24 +354,24 @@ function viewRivals(){
     <div class="stat"><div><b>${c.hidden_subs?"ẩn":num(c.subscribers)}</b>Sub</div><div><b>${num(c.views_30d)}</b>View 30 ngày*</div><div><b>${num(c.video_count)}</b>Số video</div>
       <div><b>${num(c.video_count?c.total_views/c.video_count:null)}</b>View TB/video</div><div><b>${num(c.avg_views_recent)}</b>TB 10 video</div><div><b>${c.last_upload?vnDate(c.last_upload):"chưa quét"}</b>Đăng gần nhất</div></div>
     <div class="btns">
-      <button class="btn" data-act="swap" data-id="${esc(c.channel_id)}">↔ Đổi ngách</button>
-      <button class="btn" data-act="untrack" data-id="${esc(c.channel_id)}">🗑 Bỏ theo dõi</button>
-      <button class="btn warn" data-act="ban" data-id="${esc(c.channel_id)}">🚫 Loại kênh</button>
+      <button class="btn" data-act="swap" data-id="${esc(c.channel_id)}">${ic("swap")}Đổi ngách</button>
+      <button class="btn" data-act="untrack" data-id="${esc(c.channel_id)}">${ic("trash")}Bỏ theo dõi</button>
+      <button class="btn warn" data-act="ban" data-id="${esc(c.channel_id)}">${ic("ban")}Loại kênh</button>
     </div></div>`).join("")}
   <div class="note">*View 30 ngày = tổng view hiện tại của các video kênh đăng trong 30 ngày qua (API không cho xem view theo ngày của kênh người khác). "Loại kênh" = đưa vào danh sách đen, không quét và không gợi ý lại.</div>
 
-  <h2>🤖 Tự động mở rộng đối thủ</h2>
+  <h2>${ic("sparkles")}Tự động mở rộng đối thủ</h2>
   <div class="warnbox">Mỗi từ khóa tốn <b>100 quota</b> (search.list). Tối đa <b>${cap}</b> từ khóa/lượt. YouTube đã bỏ API "kênh liên quan", nên app tìm video tiếng Nhật đăng trong 60 ngày qua theo từ khóa, gom kênh rồi lọc chữ Hiragana/Katakana.</div>
   <div class="card">
     <label for="exniche">Ngách</label>${nicheSel("exniche", ex)}
     <label>Từ khóa (chạm để chọn, tối đa ${cap})</label>
     <div>${[...new Set([...KW[ex], ...kwSel])].map(k=>`<button class="chip ${kwSel.includes(k)?"on":""}" data-act="kw" data-k="${esc(k)}">${esc(k)}</button>`).join("")}</div>
-    <label for="kwx">Thêm từ khóa khác</label><div class="grid2"><input id="kwx" placeholder="ví dụ: 日本の名経営者"><button class="btn" data-act="kwadd">＋ Thêm</button></div>
+    <label for="kwx">Thêm từ khóa khác</label><div class="grid2"><input id="kwx" placeholder="ví dụ: 日本の名経営者"><button class="btn" data-act="kwadd">${ic("plus")}Thêm</button></div>
     <div class="grid2">
       <div><label for="order">Ưu tiên</label><select id="order">${[["viewCount","Nhiều view"],["relevance","Liên quan"],["date","Mới nhất"]].map(([v,l])=>`<option value="${v}" ${S.ui.order===v?"selected":""}>${l}</option>`).join("")}</select></div>
       <div><label for="minsubs">Sub tối thiểu</label><input id="minsubs" type="number" inputmode="numeric" value="${S.ui.minSubs}"></div>
     </div>
-    <button class="btn pri" style="width:100%;margin-top:10px" data-act="expand" ${busy||!kwSel.length?"disabled":""}>🔍 Quét ${kwSel.length} từ khóa (≈ ${num(kwSel.length*100+1)} quota)</button>
+    <button class="btn pri" style="width:100%;margin-top:10px" data-act="expand" ${busy||!kwSel.length?"disabled":""}>${ic("search")}Quét ${kwSel.length} từ khóa (≈ ${num(kwSel.length*100+1)} quota)</button>
     <div class="log" id="exlog"></div>
   </div>
   ${S.cands.length?`<h2>Kênh gợi ý (${S.cands.length})</h2>`:""}
@@ -364,11 +380,11 @@ function viewRivals(){
     <div><a href="${esc(chUrl(c.channel_id))}" target="_blank" rel="noopener" style="color:var(--ink);font-weight:700;text-decoration:none">${esc(c.title)}</a>
     <div class="note">${c.hidden_subs?"ẩn sub":num(c.subscribers)+" sub"} · ${num(c.video_count)} video · khớp ${c.hits} video (${esc(c.keywords)})</div></div></div>
     <div class="meta" style="margin-top:6px">Video mẫu: ${esc(c.sample_title)}</div>
-    <div class="btns"><a class="btn" href="${esc(trUrl(c.title+"\n"+c.sample_title))}" target="_blank" rel="noopener">🌐 Dịch</a>
-      <button class="btn pri" data-act="candadd" data-id="${esc(c.channel_id)}">✅ Thêm</button>
-      <button class="btn warn" data-act="candban" data-id="${esc(c.channel_id)}">🚫 Chặn</button></div></div>`).join("")}
+    <div class="btns"><a class="btn" href="${esc(trUrl(c.title+"\n"+c.sample_title))}" target="_blank" rel="noopener">${ic("languages")}Dịch</a>
+      <button class="btn pri" data-act="candadd" data-id="${esc(c.channel_id)}">${ic("check")}Thêm</button>
+      <button class="btn warn" data-act="candban" data-id="${esc(c.channel_id)}">${ic("ban")}Chặn</button></div></div>`).join("")}
   ${S.rejected.length?`<details class="card"><summary>Kênh bị lọc bỏ tự động (${S.rejected.length})</summary>${S.rejected.map(r=>`<div class="note">${esc(r.title)} — ${esc(r.reason)}</div>`).join("")}</details>`:""}
-  <details class="card"><summary>⛔ Danh sách đen (${bl.length})</summary>
+  <details class="card"><summary>Danh sách đen (${bl.length})</summary>
     ${bl.length?bl.map(([id,b])=>`<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;margin:6px 0"><span class="note">${esc(b.title)} · ${esc(b.reason)}</span><button class="btn" data-act="unban" data-id="${esc(id)}">Gỡ</button></div>`).join(""):`<div class="note">Trống.</div>`}
   </details>`;
 }
@@ -401,17 +417,17 @@ ${hint?"Gợi ý tiêu đề của tôi để bạn sửa: "+hint:""}`.trim();
 }
 function checkTitle(t, k){
   if(!t) return "";
-  const L=[...t].length; let out=`<div class="${L<30?"ok":"bad"}">${L<30?"✅":"❌"} Độ dài: <b>${L} ký tự</b> (yêu cầu dưới 30)</div>`;
+  const L=[...t].length; let out=`<div class="${L<30?"ok":"bad"}">${L<30?ic("check"):ic("x")} Độ dài: <b>${L} ký tự</b> (yêu cầu dưới 30)</div>`;
   if(k){ const pos=t.indexOf(k);
-    if(pos<0) out+=`<div class="bad">❌ Không thấy từ khóa chính trong tiêu đề</div>`;
+    if(pos<0) out+=`<div class="bad">${ic("x")} Không thấy từ khóa chính trong tiêu đề</div>`;
     else { const s=[...t.slice(0,pos)].length, e=s+[...k].length;
-      out+=`<div class="${e<=15?"ok":"bad"}">${e<=15?"✅":"❌"} Từ khóa nằm ở ký tự ${s+1}–${e} (phải kết thúc trong 15 ký tự đầu)</div>`; } }
+      out+=`<div class="${e<=15?"ok":"bad"}">${e<=15?ic("check"):ic("x")} Từ khóa nằm ở ký tự ${s+1}–${e} (phải kết thúc trong 15 ký tự đầu)</div>`; } }
   return out;
 }
 let promptOut="";
 function viewIdeas(){
   const list=Object.values(S.ideas).filter(i=>S.ui.niche==="all"||i.niche===S.ui.niche).sort((a,b)=>b.saved_at.localeCompare(a.saved_at));
-  if(!list.length) return `<div class="empty">Kho ý tưởng trống.<br>Ở tab 🔥, bấm <b>💡 Lưu</b> trên video muốn học.</div>` + titleChecker();
+  if(!list.length) return `<div class="empty">Kho ý tưởng trống.<br>Ở tab Video nóng, bấm <b>Lưu</b> trên video muốn học.</div>` + titleChecker();
   const cur=S.ideas[S.ui.pick] && list.includes(S.ideas[S.ui.pick]) ? S.ideas[S.ui.pick] : list[0];
   S.ui.pick=cur.video_id;
   return `
@@ -420,44 +436,44 @@ function viewIdeas(){
   <div class="card vc">
     ${cur.thumbnail?`<img src="${esc(cur.thumbnail)}" alt="">`:""}
     <div class="vt">${esc(cur.title)}</div>
-    <div class="meta">📺 ${esc(cur.channel_title)} · 👁 ${num(cur.views)} · gấp ${(+cur.multiplier||0).toFixed(1)} lần · ${esc(NICHES[cur.niche]||"")}</div>
-    <div class="btns"><a class="btn" href="${esc(ytUrl(cur.video_id))}" target="_blank" rel="noopener">▶️ Mở</a>
-      <a class="btn" href="${esc(trUrl(cur.title))}" target="_blank" rel="noopener">🌐 Dịch</a>
-      <button class="btn" data-act="copy" data-id="${esc(cur.video_id)}">📋 Copy</button></div>
+    <div class="meta">${ic("tv")}${esc(cur.channel_title)} · ${ic("eye")}${num(cur.views)} · gấp ${(+cur.multiplier||0).toFixed(1)} lần · ${esc(NICHES[cur.niche]||"")}</div>
+    <div class="btns"><a class="btn" href="${esc(ytUrl(cur.video_id))}" target="_blank" rel="noopener">${ic("play")}Mở</a>
+      <a class="btn" href="${esc(trUrl(cur.title))}" target="_blank" rel="noopener">${ic("languages")}Dịch</a>
+      <button class="btn" data-act="copy" data-id="${esc(cur.video_id)}">${ic("copy")}Copy</button></div>
     <label for="inote">Ghi chú của anh (đưa vào prompt)</label><textarea id="inote">${esc(cur.note||"")}</textarea>
     <label for="istatus">Trạng thái</label><select id="istatus">${STATUSES.map(s=>`<option ${s===cur.status?"selected":""}>${s}</option>`).join("")}</select>
-    <div class="btns"><button class="btn" data-act="saveNote">💾 Lưu</button><button class="btn warn" data-act="delidea">🗑 Xóa</button></div>
+    <div class="btns"><button class="btn" data-act="saveNote">${ic("save")}Lưu</button><button class="btn warn" data-act="delidea">${ic("trash")}Xóa</button></div>
   </div>
   <label for="hint">(Tuỳ chọn) Tiêu đề tiếng Nhật anh đã nghĩ sẵn</label><input id="hint">
-  <button class="btn pri" style="width:100%;margin-top:10px" data-act="prompt">🧠 Tạo Prompt sản xuất cho Claude</button>
-  ${promptOut?`<div class="card"><button class="btn pri" style="width:100%" data-act="copyprompt">📋 Copy prompt</button><pre>${esc(promptOut)}</pre></div>`:""}
+  <button class="btn pri" style="width:100%;margin-top:10px" data-act="prompt">${ic("sparkles")}Tạo Prompt sản xuất cho Claude</button>
+  ${promptOut?`<div class="card"><button class="btn pri" style="width:100%" data-act="copyprompt">${ic("copy")}Copy prompt</button><pre>${esc(promptOut)}</pre></div>`:""}
   ${titleChecker()}`;
 }
 function titleChecker(){
-  return `<h2>✅ Kiểm tra tiêu đề mới</h2><div class="card">
+  return `<h2>${ic("check")}Kiểm tra tiêu đề mới</h2><div class="card">
   <label for="ct">Tiêu đề tiếng Nhật Claude đề xuất</label><input id="ct">
   <label for="ck">Từ khóa chính</label><input id="ck">
   <div id="chkout" style="margin-top:8px"></div>
-  <a class="btn" id="cttr" href="${trUrl("")}" target="_blank" rel="noopener" style="margin-top:8px">🌐 Dịch tiêu đề này</a></div>`;
+  <a class="btn" id="cttr" href="${trUrl("")}" target="_blank" rel="noopener" style="margin-top:8px">${ic("languages")}Dịch tiêu đề này</a></div>`;
 }
 
 function viewSettings(){
   const d=S.quota[ptDate()]||{};
   return `
-  <h2>🔑 YouTube API Key</h2>
+  <h2>${ic("key")}YouTube API Key</h2>
   <div class="card">
     <input id="key" type="password" autocomplete="off" placeholder="AIza..." value="${esc(S.cfg.api_key)}">
-    <button class="btn pri" style="width:100%;margin-top:8px" data-act="savekey">💾 Lưu key trên điện thoại này</button>
+    <button class="btn pri" style="width:100%;margin-top:8px" data-act="savekey">${ic("save")}Lưu key trên điện thoại này</button>
     <div class="note" style="margin-top:6px">Key chỉ lưu trong trình duyệt của máy này, gửi thẳng tới Google, không qua máy chủ nào khác.</div>
   </div>
-  <h2>📺 Tên 2 kênh của anh (dùng trong prompt)</h2>
+  <h2>${ic("tv")}Tên 2 kênh của anh (dùng trong prompt)</h2>
   <div class="card">
     <label for="nm1">Kênh ngách 1 (Kinh doanh Nhật)</label><input id="nm1" value="${esc(chNames().niche1)}">
     <label for="nm2">Kênh ngách 2 (Văn hóa &amp; Giao thoa)</label><input id="nm2" value="${esc(chNames().niche2)}">
     <button class="btn" style="width:100%;margin-top:8px" data-act="savenames">Lưu tên kênh</button>
     <div class="note" style="margin-top:6px">Chỉ lưu trên máy này.</div>
   </div>
-  <h2>📊 Quota hôm nay (ngày giờ Pacific)</h2>
+  <h2>${ic("chart")}Quota hôm nay (ngày giờ Pacific)</h2>
   <div class="card">
     ${Object.keys(d).length?Object.entries(d).map(([k,v])=>`<div class="meta">${esc(k)}: <b>${num(v)}</b></div>`).join(""):`<div class="note">Hôm nay chưa gọi API.</div>`}
     <div class="note" style="margin-top:6px">Google reset quota lúc ${resetVN()}. Bộ đếm chỉ tính lệnh do app này gọi trên máy này; bản máy tính đếm riêng.</div>
@@ -470,17 +486,22 @@ function viewSettings(){
     <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="s3" style="width:auto" ${S.ui.s3?"checked":""}> Tính Shorts tới 3 phút</label>
     <button class="btn" style="width:100%;margin-top:8px" data-act="savecfg">Lưu cài đặt</button>
   </div>
-  <h2>🔁 Chuyển dữ liệu máy tính ↔ điện thoại</h2>
+  <h2>${ic("shield")}Sao lưu &amp; khôi phục dữ liệu</h2>
   <div class="card">
-    <div class="note">Xuất danh sách đối thủ, danh sách đen và kho ý tưởng thành 1 đoạn chữ. Dán vào ô "Nhập" ở máy kia (bản máy tính có mục tương tự trong 📊 Chi tiết quota & cài đặt). API key không nằm trong dữ liệu xuất.</div>
-    <button class="btn" style="width:100%;margin-top:8px" data-act="export">📤 Xuất & copy dữ liệu</button>
-    <label for="imp">Nhập: dán dữ liệu vào đây</label><textarea id="imp" placeholder='{"version":1,...}'></textarea>
-    <button class="btn pri" style="width:100%;margin-top:8px" data-act="import">📥 Nhập (gộp vào dữ liệu hiện có)</button>
+    <div class="note">Gồm danh sách đối thủ, danh sách đen và kho ý tưởng. File <b>không chứa API Key</b>. Dùng để chuyển giữa điện thoại và máy tính.</div>
+    <button class="btn pri" style="width:100%;margin-top:10px" data-act="exportfile">${ic("download")}Xuất file sao lưu (.json)</button>
+    <label class="btn filebtn" style="width:100%;margin-top:8px;color:var(--ink);font-size:14px">${ic("upload")}Nhập file khôi phục<input type="file" id="impfile" accept=".json,application/json,text/plain"></label>
+    <div class="note" style="margin-top:6px">Nhập sẽ gộp vào dữ liệu đang có, không xóa gì.</div>
+    <details style="margin-top:8px"><summary class="note">Cách khác: copy/dán dạng chữ</summary>
+      <button class="btn" style="width:100%;margin-top:8px" data-act="export">${ic("copy")}Copy dữ liệu dạng chữ</button>
+      <label for="imp">Dán dữ liệu vào đây</label><textarea id="imp" placeholder='{"version":1,...}'></textarea>
+      <button class="btn" style="width:100%;margin-top:8px" data-act="import">${ic("upload")}Nhập từ chữ đã dán</button>
+    </details>
   </div>
-  <h2>📱 Thêm vào màn hình chính</h2>
+  <h2>${ic("phone")}Thêm vào màn hình chính</h2>
   <div class="card note">iPhone: mở trang này bằng Safari → nút Chia sẻ (ô vuông có mũi tên) → "Thêm vào MH chính". App sẽ có biểu tượng riêng như ứng dụng thật.</div>
   <details class="card"><summary>Xóa toàn bộ dữ liệu trên máy này</summary>
-    <button class="btn warn" style="width:100%" data-act="wipe">Xóa hết (không lấy lại được)</button></details>`;
+    <button class="btn warn" style="width:100%" data-act="wipe">${ic("trash")}Xóa hết (không lấy lại được)</button></details>`;
 }
 
 function render(){
@@ -523,7 +544,7 @@ async function doScan(){
       }catch(e){ if(e instanceof GuardError) throw e; logText+=`\nBỏ qua ${ch.title}: ${e.message}`; }
     }
     logText=`Đã quét ${todo.length} kênh, tốn ${sessionUnits} quota.`;
-  }catch(e){ logText="⚠ "+e.message; }
+  }catch(e){ logText="Lỗi: "+e.message; }
   busy=false; render();
 }
 async function doAdd(){
@@ -532,11 +553,11 @@ async function doAdd(){
   busy=true; const out=[];
   for(const l of lines){
     try{ const ch=await resolveChannel(l);
-      if(S.blacklist[ch.channel_id]){ out.push(`⛔ ${ch.title} đang trong danh sách đen`); continue; }
-      upsertChannel(ch, niche, "manual"); out.push(`✅ ${ch.title} (${ch.hidden_subs?"ẩn":num(ch.subscribers)} sub)`);
-    }catch(e){ out.push("⚠ "+e.message); if(e instanceof GuardError) break; }
+      if(S.blacklist[ch.channel_id]){ out.push(`✕ ${ch.title} đang trong danh sách đen`); continue; }
+      upsertChannel(ch, niche, "manual"); out.push(`✓ ${ch.title} (${ch.hidden_subs?"ẩn":num(ch.subscribers)} sub)`);
+    }catch(e){ out.push("Lỗi: "+e.message); if(e instanceof GuardError) break; }
   }
-  persist("channels"); busy=false; render(); log("addlog", out.join("\n")+"\n→ Sang tab 🔥 bấm Quét để lấy video.");
+  persist("channels"); busy=false; render(); log("addlog", out.join("\n")+"\n→ Sang tab Video nóng bấm Quét để lấy video.");
 }
 async function doExpand(){
   const cap=+S.cfg.search_cap_per_run||3, ex=S.ui.exNiche;
@@ -558,18 +579,33 @@ async function doExpand(){
     }
     S.cands.sort((a,b)=>b.hits-a.hits);
     busy=false; render(); log("exlog", `Tìm thấy ${S.cands.length} kênh mới phù hợp, loại ${S.rejected.length}. Tốn ${sessionUnits} quota. Mọi kênh gợi ý đều có video trong 60 ngày qua.`);
-  }catch(e){ busy=false; render(); log("exlog","⚠ "+e.message); }
+  }catch(e){ busy=false; render(); log("exlog","Lỗi: "+e.message); }
+}
+function backupData(){
+  const strip=o=>{ const x={...o}; delete x.api_key; delete x.key; return x; }; // không bao giờ kèm key
+  return {version:1, app:"jp-outlier-hunter", exported_at:nowIso(),
+    channels:Object.values(S.channels).map(({description, ...c})=>strip(c)),
+    blacklist:Object.entries(S.blacklist).map(([channel_id,b])=>strip({channel_id,...b})),
+    ideas:Object.values(S.ideas).map(strip)};
+}
+async function exportFile(){
+  const txt=JSON.stringify(backupData(),null,1), name=`outlier-hunter-saoluu-${new Date().toLocaleDateString("sv-SE",{timeZone:"Asia/Ho_Chi_Minh"})}.json`;
+  const blob=new Blob([txt],{type:"application/json"});
+  try{ const f=new File([blob],name,{type:"application/json"});
+    if(navigator.canShare && navigator.canShare({files:[f]}) && /iPhone|iPad|Android/i.test(navigator.userAgent)){ await navigator.share({files:[f], title:name}); return toast("Chọn \"Lưu vào Tệp\" để giữ file"); }
+  }catch(e){ if(e && e.name==="AbortError") return; }
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click();
+  setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1500); toast("Đã xuất file "+name);
 }
 function exportData(){
   const data={version:1, exported_at:nowIso(),
-    channels:Object.values(S.channels).map(({description, ...c})=>c),
-    blacklist:Object.entries(S.blacklist).map(([channel_id,b])=>({channel_id,...b})),
-    ideas:Object.values(S.ideas)};
+    ...backupData()};
   copy(JSON.stringify(data));
   $("imp").value=JSON.stringify(data);
 }
-function importData(){
-  let d; try{ d=JSON.parse($("imp").value); }catch(e){ return toast("Dữ liệu không đúng định dạng"); }
+function importData(text){
+  let d; try{ d=JSON.parse(text!=null?text:$("imp").value); }catch(e){ return toast("Dữ liệu không đúng định dạng"); }
+  if(!d || typeof d!=="object" || !(d.channels||d.ideas||d.blacklist)) return toast("File này không phải file sao lưu của app");
   let a=0,b=0,c=0;
   (d.blacklist||[]).forEach(x=>{ if(x.channel_id){ S.blacklist[x.channel_id]={title:x.title||"", reason:x.reason||"", added_at:x.added_at||nowIso()}; delete S.channels[x.channel_id]; b++; } });
   (d.channels||[]).forEach(x=>{ if(x.channel_id && !S.blacklist[x.channel_id]){ upsertChannel({...x}, x.niche, x.source); a++; } });
@@ -620,6 +656,7 @@ document.addEventListener("click", e=>{
     S.ui.skipH=Math.max(0,+$("skip").value||0); S.ui.same=$("same").checked; S.ui.s3=$("s3").checked; S.ui.exKw=[]; persist("cfg"); render(); toast("Đã lưu cài đặt"); }
   else if(act==="savenames"){ try{ localStorage.setItem("joh_names", JSON.stringify({niche1:$("nm1").value.trim(), niche2:$("nm2").value.trim()})); }catch(e){} toast("Đã lưu tên kênh"); render(); }
   else if(act==="export") exportData();
+  else if(act==="exportfile") exportFile();
   else if(act==="import") importData();
   else if(act==="wipe"){ ["channels","videos","blacklist","ideas"].forEach(k=>{S[k]={}; persist(k);}); S.cands=[]; render(); toast("Đã xóa dữ liệu"); }
 });
@@ -635,6 +672,7 @@ document.addEventListener("change", e=>{
   else if(t.id==="exniche"){ S.ui.exNiche=t.value; S.ui.exKw=[]; render(); }
   else if(t.id==="order") S.ui.order=t.value;
   else if(t.id==="minsubs") S.ui.minSubs=+t.value||0;
+  else if(t.id==="impfile" && t.files && t.files[0]){ const fr=new FileReader(); fr.onload=()=>importData(String(fr.result)); fr.onerror=()=>toast("Không đọc được file"); fr.readAsText(t.files[0]); }
   else if(t.id==="pick"){ S.ui.pick=t.value; promptOut=""; render(); }
 });
 render();

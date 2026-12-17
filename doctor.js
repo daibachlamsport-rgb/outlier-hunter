@@ -1,4 +1,4 @@
-/* doctor.js — Tab 4 "🩺 Khám Bệnh Kênh & Giải Pháp" (dùng chung cho bản điện thoại và bản web).
+/* doctor.js — Tab 4 "Khám Bệnh Kênh & Giải Pháp" (dùng chung cho bản điện thoại và bản web).
    Không kết nối tài khoản YouTube: chỉ dùng số anh tự nhập + ảnh chụp anh tự gửi sang Claude.
    Cùng bộ quy tắc với doctor.py của bản máy tính. */
 (function(){
@@ -30,7 +30,9 @@ const RULES_T = {
   ]
 };
 const rulesFor = ch => (RULES_T[ch]||[]).map(r=>r.replace("__N1__","Kênh "+names().niche1).replace("__N2__","Kênh "+names().niche2));
-const LV = {green:"🟢 TỐT", yellow:"🟡 THEO DÕI", red:"🔴 CẦN SỬA"};
+const LV = {green:"🟢 TỐT", yellow:"🟡 THEO DÕI", red:"🔴 CẦN SỬA"}; // dùng trong prompt copy sang Claude
+const LVT = {green:"TỐT", yellow:"THEO DÕI", red:"CẦN SỬA"}; // nhãn trên giao diện
+const IC = n => (typeof window!=="undefined" && window.ic) ? window.ic(n) : "";
 const FIELDS = ["channel","content_type","video_title","hours","impressions","ctr","views","avd_min","avd_s","stayed_pct",
   "src_suggested","src_browse","src_search","dev_mobile","dev_tv","dev_pc","geo_jp","geo_vn"];
 
@@ -128,24 +130,25 @@ const DICT = `
 
 /* ---------------- giao diện ---------------- */
 const CSS = `
-.dz .card{background:var(--card,#171C26);border:1px solid var(--line,#262D3B);border-radius:14px;padding:12px;margin:10px 0}
-.dz h2{font-size:17px;margin:18px 0 6px}.dz h3{font-size:15px;margin:4px 0 8px}.dz h4{margin:14px 0 4px;font-size:15px}.dz p{margin:4px 0 8px;font-size:15px}
-.dz label{display:block;font-size:13px;color:var(--mute,#9AA3B5);margin:8px 0 3px}
-.dz input,.dz select,.dz textarea{width:100%;font:16px inherit;color:var(--ink,#E8EAF0);background:var(--field,#0F131B);border:1px solid var(--line,#262D3B);border-radius:10px;padding:10px}
+.dz .card{background:var(--card,#1E293B);border:1px solid var(--line,#334155);border-radius:16px;padding:14px;margin:10px 0}
+.dz h2{font-size:16px;margin:20px 0 8px;display:flex;align-items:center;gap:8px}.dz h2 .ic{width:19px;height:19px;color:var(--acc,#F59E0B)}.dz .ic{width:18px;height:18px;flex:none;vertical-align:-3px}.dz h3{font-size:15px;margin:4px 0 8px}.dz h4{margin:14px 0 4px;font-size:15px}.dz p{margin:4px 0 8px;font-size:15px}
+.dz label{display:block;font-size:13px;color:var(--mute,#94A3B8);margin:8px 0 3px}
+.dz input,.dz select,.dz textarea{width:100%;font:16px inherit;color:var(--ink,#F8FAFC);background:var(--field,#0F172A);border:1px solid var(--line,#334155);border-radius:10px;padding:10px}
 .dz .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.dz .g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.dz .seg{display:flex;gap:6px;flex-wrap:wrap}.dz .seg button{flex:1 1 auto;min-height:44px;border-radius:12px;border:1px solid var(--line,#262D3B);background:var(--field,#141924);color:var(--mute,#9AA3B5);font:600 14px inherit;padding:6px 10px;text-align:center}
-.dz .seg button.on{border-color:var(--acc,#FF7A1A);color:var(--acc,#FF7A1A);background:var(--accbg,#2B2014)}
-.dz .big{display:block;width:100%;min-height:56px;border-radius:14px;border:0;background:var(--acc,#FF7A1A);color:#140A02;font:800 17px inherit;margin-top:12px;cursor:pointer}
-.dz .btn2{min-height:44px;border-radius:10px;border:1px solid var(--line,#262D3B);background:var(--btn,#1E2533);color:var(--ink,#E8EAF0);font:600 14px inherit;padding:8px 12px;cursor:pointer}
+.dz .seg{display:flex;gap:6px;flex-wrap:wrap}.dz .seg button{flex:1 1 auto;min-height:44px;border-radius:12px;border:1px solid var(--line,#334155);background:var(--field,#1E293B);color:var(--mute,#94A3B8);font:600 14px inherit;padding:6px 10px;text-align:center}
+.dz .seg button.on{border-color:var(--acc,#F59E0B);color:var(--acc,#F59E0B);background:var(--accbg,rgba(245,158,11,.12))}
+.dz .big{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:56px;border-radius:14px;border:0;background:var(--acc,#F59E0B);color:#1C1203;font:800 17px inherit;margin-top:12px;cursor:pointer;box-shadow:0 4px 14px rgba(245,158,11,.25)}.dz .big:active{transform:scale(.98)}.dz .big .ic{width:21px;height:21px}
+.dz .btn2{min-height:44px;border-radius:10px;border:1px solid var(--line,#334155);background:var(--btn,#273449);color:var(--ink,#F8FAFC);font:600 14px inherit;padding:8px 12px;cursor:pointer}
 .dz .dx{border-radius:14px;padding:12px;margin:10px 0;border:1px solid}
-.dz .dx.green{background:rgba(61,220,151,.10);border-color:#2E8B62}.dz .dx.yellow{background:rgba(255,209,102,.10);border-color:#B8902E}.dz .dx.red{background:rgba(255,92,92,.12);border-color:#B84A4A}
-.dz .dx b.lv{display:inline-block;font-size:13px;margin-bottom:4px}.dz .dx .t{font-weight:800;font-size:16px;margin:2px 0 4px}.dz .dx .a{font-size:15px}
-.dz .note{font-size:13px;color:var(--mute,#9AA3B5)}
-.dz pre{white-space:pre-wrap;word-break:break-word;background:var(--pre,#0B0E14);border:1px solid var(--line,#262D3B);border-radius:10px;padding:10px;font-size:13px;max-height:300px;overflow:auto}
-.dz .thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:6px;margin-top:8px}.dz .thumbs img{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:8px;border:1px solid var(--line,#262D3B)}
-.dz table{width:100%;border-collapse:collapse;font-size:13.5px}.dz th,.dz td{padding:6px 4px;border-bottom:1px solid var(--line,#262D3B);text-align:right}.dz th:first-child,.dz td:first-child{text-align:left}
+.dz .dx.green{background:rgba(16,185,129,.09);border-color:rgba(16,185,129,.5);--lv:#10B981}.dz .dx.yellow{background:rgba(245,158,11,.09);border-color:rgba(245,158,11,.5);--lv:#F59E0B}.dz .dx.red{background:rgba(239,68,68,.10);border-color:rgba(239,68,68,.55);--lv:#EF4444}
+.dz i.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--lv,#94A3B8);margin:0 6px 1px 0}.dz i.dot.green{background:#10B981}.dz i.dot.yellow{background:#F59E0B}.dz i.dot.red{background:#EF4444}
+.dz .dx b.lv{display:inline-flex;align-items:center;font-size:12.5px;letter-spacing:.03em;color:var(--lv);margin-bottom:4px}.dz .dx .t{font-weight:800;font-size:16px;margin:2px 0 4px}.dz .dx .a{font-size:15px}
+.dz .note{font-size:13px;color:var(--mute,#94A3B8)}
+.dz pre{white-space:pre-wrap;word-break:break-word;background:var(--pre,#0B1222);border:1px solid var(--line,#334155);border-radius:10px;padding:10px;font-size:13px;max-height:300px;overflow:auto}
+.dz .thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:6px;margin-top:8px}.dz .thumbs img{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:8px;border:1px solid var(--line,#334155)}
+.dz table{width:100%;border-collapse:collapse;font-size:13.5px}.dz th,.dz td{padding:6px 4px;border-bottom:1px solid var(--line,#334155);text-align:right}.dz th:first-child,.dz td:first-child{text-align:left}
 .dz .scroll{overflow-x:auto}.dz details summary{cursor:pointer;font-weight:700;padding:6px 0;min-height:44px;display:flex;align-items:center}
-.dz .lg{display:flex;gap:12px;font-size:12px;color:var(--mute,#9AA3B5);margin-top:4px;flex-wrap:wrap}.dz .lg i{display:inline-block;width:12px;height:3px;margin-right:4px;vertical-align:middle}
+.dz .lg{display:flex;gap:12px;font-size:12px;color:var(--mute,#94A3B8);margin-top:4px;flex-wrap:wrap}.dz .lg i{display:inline-block;width:12px;height:3px;margin-right:4px;vertical-align:middle}
 @media(min-width:760px){.dz .wide2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}}`;
 
 function mount(root, store, toast){
@@ -169,10 +172,10 @@ function mount(root, store, toast){
       const pts=rows.map((r,i)=>vals[i]==null?null:[X(+r.hours||0),Y(vals[i])]).filter(Boolean);
       return `<polyline fill="none" stroke="${color}" stroke-width="2.5" points="${pts.map(p=>p.join(",")).join(" ")}"/>`+pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="${color}"/>`).join(""); };
     return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Biểu đồ tiến triển">
-      <line x1="${P}" y1="${H-P}" x2="${W-P}" y2="${H-P}" stroke="#3A4256"/>
-      ${line("ctr","#FF7A1A")}${line("avd_sec","#3DDC97",60)}${line("impressions","#6EA8FE")}
-      ${rows.map(r=>`<text x="${X(+r.hours||0)}" y="${H-8}" font-size="12" fill="#9AA3B5" text-anchor="middle">${esc(r.hours)}h</text>`).join("")}</svg>
-      <div class="lg"><span><i style="background:#FF7A1A"></i>CTR</span><span><i style="background:#3DDC97"></i>Xem TB</span><span><i style="background:#6EA8FE"></i>Lượt hiển thị</span><span>(mỗi đường tự co theo giá trị lớn nhất của nó)</span></div>`;
+      <line x1="${P}" y1="${H-P}" x2="${W-P}" y2="${H-P}" stroke="#334155"/>
+      ${line("ctr","#F59E0B")}${line("avd_sec","#10B981",60)}${line("impressions","#6EA8FE")}
+      ${rows.map(r=>`<text x="${X(+r.hours||0)}" y="${H-8}" font-size="12" fill="#94A3B8" text-anchor="middle">${esc(r.hours)}h</text>`).join("")}</svg>
+      <div class="lg"><span><i style="background:#F59E0B"></i>CTR</span><span><i style="background:#10B981"></i>Xem TB</span><span><i style="background:#6EA8FE"></i>Lượt hiển thị</span><span>(mỗi đường tự co theo giá trị lớn nhất của nó)</span></div>`;
   }
 
   function historyHtml(){
@@ -184,14 +187,14 @@ function mount(root, store, toast){
       <div class="card">${chart(rows)}</div>
       <div class="scroll"><table><thead><tr><th>Mốc</th><th>Hiển thị</th><th>CTR</th><th>Xem</th><th>Xem TB</th><th>Kết quả</th><th></th></tr></thead><tbody>
       ${rows.map(r=>`<tr><td>${esc(r.hours)}h</td><td>${r.impressions==null?"—":vnNum(r.impressions)}</td><td>${r.ctr==null?"—":esc(r.ctr)+"%"}</td><td>${r.views==null?"—":vnNum(r.views)}</td><td>${fmtAvd(r.avd_sec)}</td>
-        <td>${(r.levels||[]).map(l=>({red:"🔴",yellow:"🟡",green:"🟢"})[l]).join("")}</td><td><button class="btn2" data-dz="del" data-id="${esc(r.id)}" aria-label="Xóa">✕</button></td></tr>`).join("")}
+        <td>${(r.levels||[]).map(l=>`<i class="dot ${l}"></i>`).join("")}</td><td><button class="btn2" data-dz="del" data-id="${esc(r.id)}" aria-label="Xóa">${IC("x")||"✕"}</button></td></tr>`).join("")}
       </tbody></table></div>`;
   }
 
   function render(){
     const isShort = d.content_type==="short";
     root.innerHTML = `<div class="dz">
-    <h2>🩺 Phần 1 · Bác sĩ chẩn đoán nhanh</h2>
+    <h2>${IC("activity")}Phần 1 · Bác sĩ chẩn đoán nhanh</h2>
     <div class="note">Không đăng nhập tài khoản YouTube nào. Anh mở Studio, đọc số rồi nhập tay vào đây.</div>
     <div class="wide2">
     <div>
@@ -213,23 +216,23 @@ function mount(root, store, toast){
       <div class="card"><h3>Thiết bị (%)</h3><div class="g3">${num("dev_mobile","Di động")}${num("dev_tv","TV")}${num("dev_pc","Máy tính")}</div></div>
       <div class="card"><h3>Địa lý (%)</h3><div class="g2">${num("geo_jp","Nhật Bản")}${num("geo_vn","Việt Nam")}</div></div>
     </div></div>
-    <button class="big" data-dz="run">🩺 Chẩn Đoán &amp; Kê Đơn Ngay</button>
+    <button class="big" data-dz="run">${IC("activity")}Chẩn Đoán &amp; Kê Đơn Ngay</button>
     <div style="display:flex;gap:8px;margin-top:8px"><button class="btn2" data-dz="clear">Xóa số để nhập video khác</button></div>
-    <div id="dz_cards">${cards?cards.map(c=>`<div class="dx ${c.level}"><b class="lv">${LV[c.level]} · ${esc(c.rule)}</b><div class="t">${esc(c.title)}</div><div class="a">${esc(c.advice)}</div></div>`).join(""):""}</div>
+    <div id="dz_cards">${cards?cards.map(c=>`<div class="dx ${c.level}"><b class="lv"><i class="dot"></i>${LVT[c.level]} · ${esc(c.rule)}</b><div class="t">${esc(c.title)}</div><div class="a">${esc(c.advice)}</div></div>`).join(""):""}</div>
 
-    <h2>📸 Phần 2 · Prompt khám bệnh chuyên sâu từ ảnh Studio</h2>
+    <h2>${IC("camera")}Phần 2 · Prompt khám bệnh chuyên sâu từ ảnh Studio</h2>
     <div class="card">
       <label for="dz_imgs">Chọn ảnh chụp màn hình YouTube Studio (chọn được nhiều ảnh)</label>
       <input id="dz_imgs" type="file" accept="image/*" multiple>
       <div class="thumbs">${imgs.map(u=>`<img src="${u}" alt="Ảnh Studio">`).join("")}</div>
       <div class="note" style="margin-top:6px">Ảnh chỉ để anh xem lại và đếm số ảnh, không gửi đi đâu. Sau khi copy prompt, anh mở app Claude, dán prompt và đính kèm chính các ảnh này.</div>
-      <button class="big" data-dz="copy">📋 Copy Prompt Khám Bệnh</button>
+      <button class="big" data-dz="copy">${IC("copy")}Copy Prompt Khám Bệnh</button>
       <details><summary>Xem nội dung prompt</summary><pre id="dz_prompt">${esc(buildPrompt(data(), cards||diagnose(data()), imgs.length))}</pre></details>
     </div>
 
-    <details class="card"><summary>📖 Từ Điển Đọc Hiểu Chỉ Số Cho Kênh Nhật 55+</summary>${DICT}</details>
+    <details class="card"><summary>${IC("book")}&nbsp;Từ Điển Đọc Hiểu Chỉ Số Cho Kênh Nhật 55+</summary>${DICT}</details>
 
-    <h2>📈 Lịch sử theo dõi tiến triển</h2>
+    <h2>${IC("trend")}Lịch sử theo dõi tiến triển</h2>
     <div id="dz_hist">${historyHtml()}</div>
     </div>`;
   }
